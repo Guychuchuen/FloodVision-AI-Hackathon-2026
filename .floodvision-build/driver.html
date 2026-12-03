@@ -1,0 +1,109 @@
+﻿<!doctype html>
+<html lang="th">
+<head><base href="file:///D:/Guy/AI%20%26%20Robotic%20Hackathon/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>FloodVision AI | ระบบเฝ้าระวังน้ำท่วม</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <script defer src="src/data.js"></script>
+  <script defer src="src/camera.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <span class="brand-mark" data-icon="logo"></span>
+        <div><strong>FloodVision <span>AI</span></strong><small>ระบบเฝ้าระวังน้ำท่วมจาก CCTV</small></div>
+      </div>
+      <nav class="view-toggle" aria-label="มุมมอง">
+        <button id="command-mode" aria-pressed="true"><span data-icon="monitor"></span><span>ศูนย์ควบคุม</span></button>
+        <button id="driver-mode" aria-pressed="false"><span data-icon="phone"></span><span>แจ้งเตือนผู้ขับขี่</span></button>
+      </nav>
+      <div class="demo-badge"><i></i> โหมดจำลอง</div>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="page-head">
+      <div><p class="eyebrow"><span data-icon="radar"></span> ระบบติดตามสถานการณ์น้ำท่วม</p>
+      <h1 id="page-title">ศูนย์ควบคุม</h1>
+      <p id="page-description">ประเมินระดับน้ำและการสัญจรจากกล้องจราจรด้วย AI</p></div>
+    </div>
+    <section class="scenario-bar" aria-label="สถานการณ์จำลอง">
+      <div class="scenario-title"><span class="section-icon" data-icon="sliders"></span><div><strong>สถานการณ์จำลอง</strong><small>เลือกเพื่อทดสอบระบบ</small></div></div>
+      <div id="scenarios" class="scenarios"></div>
+      <div class="location">
+        <label for="camera-select" class="screen-reader">จุดติดตั้งกล้อง</label>
+        <div class="select-shell"><span data-icon="pin"></span><select id="camera-select"></select><span data-icon="chevron"></span></div>
+      </div>
+    </section>
+
+    <div id="command-view">
+      <div class="operations">
+        <section class="panel camera">
+          <div class="panel-head camera-head">
+            <div class="heading"><span class="section-icon" data-icon="video"></span><div><h2>ภาพจากกล้อง CCTV</h2><p id="camera-subtitle"></p></div></div>
+            <div class="camera-actions">
+              <button id="upload" class="small-button"><span data-icon="upload"></span> <span>อัปโหลดวิดีโอ</span></button>
+              <input id="video-input" type="file" accept="video/mp4,.mp4" hidden>
+              <button id="overlay" class="small-button overlay-button" aria-pressed="true"><span class="switch"></span><span>AI Overlay</span></button>
+            </div>
+          </div>
+          <div class="feed">
+            <canvas id="cctv" width="960" height="540" role="img" aria-label="ภาพจำลองถนนสามเลนจากด้านข้าง แสดงรถเคลื่อนที่และระดับน้ำที่ล้อ"></canvas>
+            <video id="uploaded-video" muted loop playsinline controls hidden aria-label="วิดีโอถนนที่อัปโหลด"></video>
+            <div class="feed-top">
+              <div class="feed-id"><b><i></i><span id="feed-kind">LIVE</span></b><span id="feed-code"></span></div>
+              <time class="feed-clock" id="feed-clock"></time>
+            </div>
+            <span class="feed-note" id="feed-note">ภาพจำลอง · มุมด้านข้าง</span>
+            <div class="lane-overlay" id="lane-overlay"></div>
+          </div>
+          <div class="camera-key" id="camera-key">
+            <span id="water-key"><i class="water-key" aria-hidden="true"></i>เส้นสีฟ้าแสดงแนวน้ำ</span>
+            <span id="wheel-key"><i class="wheel-key" aria-hidden="true"></i>กรอบสีเหลืองแสดงล้อส่วนที่โผล่พ้นน้ำ</span>
+          </div>
+          <div class="telemetry" id="telemetry"></div>
+          <p class="upload-status" id="upload-status" role="status" hidden></p>
+        </section>
+
+        <aside class="decision" aria-label="การประเมินสภาพถนน">
+          <section class="panel depth-card" id="depth-card"></section>
+          <section class="panel vehicle-card" id="vehicle-card"></section>
+          <section class="panel lane-card" id="lane-card"></section>
+          <section class="panel alert-card">
+            <div class="compact-heading"><span data-icon="bell"></span><h2>ระบบแจ้งเตือน</h2></div>
+            <button class="send" id="send-alert"><span data-icon="send"></span> ส่งแจ้งเตือน LINE / Telegram</button>
+            <div class="log-label">ประวัติการแจ้งเตือน</div>
+            <ul id="alert-log" class="alert-log"></ul>
+          </section>
+        </aside>
+      </div>
+      <div class="analytics">
+        <section class="panel">
+          <div class="panel-head"><div class="heading"><span class="section-icon" data-icon="map"></span><div><h2>แผนที่จุดเฝ้าระวัง</h2><p>กรุงเทพมหานคร · เลือกหมุดเพื่อสลับกล้อง</p></div></div><span class="map-count">5 จุด</span></div>
+          <div id="camera-map" class="map-surface"></div>
+          <div class="map-legend"><span class="normal"><i></i>ปกติ</span><span class="warning"><i></i>เสี่ยงสูง</span><span class="critical"><i></i>วิกฤต</span></div>
+        </section>
+        <section class="panel trend-card">
+          <div class="panel-head"><div class="heading"><span class="section-icon" data-icon="chart"></span><div><h2>แนวโน้มระดับน้ำ</h2><p>ระดับน้ำสูงสุดในช่วง 30 นาทีที่ผ่านมา</p></div></div></div>
+          <div id="trend"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="driver-view" hidden>
+      <div class="phone-frame">
+        <div class="phone-top"><span id="phone-clock"></span><span data-icon="signal"></span></div>
+        <div class="phone-brand"><span data-icon="logo"></span> FloodVision AI <small>โหมดจำลอง</small></div>
+        <div id="driver-content"></div>
+        <div id="line-popup" hidden></div>
+      </div>
+    </div>
+    <footer><span>FloodVision AI</span><span>ต้นแบบสำหรับเดโม · ข้อมูลและเส้นทางจำลอง</span></footer>
+  </main>
+  <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+<script>window.addEventListener('DOMContentLoaded',()=>{document.querySelector('#driver-mode').click();});</script></body>
+</html>

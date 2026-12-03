@@ -1,0 +1,6 @@
+# Local browser profile used by build/capture scripts (cache, crash dumps)
+.floodvision-build/chrome-profile/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
